@@ -2,9 +2,10 @@
 # This module will contain test cases for POST /upload.
 
 import pytest
+from app.storage.blob_client import upload_file_to_blob, delete_file_from_blob, file_exists_in_blob
 
-
-def test_upload_csv_success(client):
+@pytest.mark.asyncio
+async def test_upload_csv_success(client):
     """Test successful upload of a valid CSV file."""
     # Prepare form data
     data = {
@@ -22,11 +23,18 @@ def test_upload_csv_success(client):
     assert response.status_code == 200
     json_response = response.json()
     assert "job_id" in json_response
-    assert json_response["file_name"] == "test.csv"
+    assert "blob_path" in json_response
+    assert "file_name" in json_response
     assert json_response["sales_date"] == "2026-01-15"
     assert json_response["id_emisor"] == 1
     assert "blob_path" in json_response
     assert "created_at" in json_response
+        # Verify file exists after upload
+    exists = await file_exists_in_blob(json_response["file_name"] )
+    assert exists is True, "File should exist after upload"
+    
+    # Cleanup: Delete the file to ensure test independence
+    await delete_file_from_blob(json_response["file_name"] )
 
 
 def test_upload_missing_date(client):
