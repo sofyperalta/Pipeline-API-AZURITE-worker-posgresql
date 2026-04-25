@@ -3,6 +3,7 @@
 
 from fastapi import APIRouter, Depends
 from uuid import UUID
+from datetime import date
 from app.models.schemas import JobResponse, JobStatus
 from app.api.dependencies import get_settings
 
@@ -15,12 +16,8 @@ async def get_job(job_id: UUID, settings=Depends(get_settings)):
         job_id=str(job_id),
         file_name="SALES_20260115_1_20260124_143052.csv",
         status=JobStatus.PENDING,
-        date="2026-01-15",
+        sales_date=date(2026, 1, 15),
         id_emisor=1,
         blob_path="uploads/SALES_20260115_1_20260124_143052.csv",
-        attempts=0,
-        error_message=None,
-        created_at="2026-01-24T14:30:52Z",
-        updated_at="2026-01-24T14:30:52Z",
     )
 

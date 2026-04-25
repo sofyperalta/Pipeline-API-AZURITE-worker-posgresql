@@ -9,7 +9,7 @@ def test_get_job_success(client):
     """Test successful retrieval of job status after uploading a CSV."""
     # First upload the CSV to create a job and get a valid job_id.
     upload_data = {
-        "date": "2026-01-15",
+        "sales_date": "2026-01-15",
         "id_emisor": "1"
     }
     with open("app/tests/csvs/test.csv", "rb") as f:
@@ -31,14 +31,9 @@ def test_get_job_success(client):
     assert "file_name" in json_response
     assert "status" in json_response
     assert json_response["status"] == "PENDING"
-    assert "date" in json_response
+    assert "sales_date" in json_response
     assert "id_emisor" in json_response
     assert "blob_path" in json_response
-    assert "attempts" in json_response
-    assert "error_message" in json_response
-    assert json_response["error_message"] is None
-    assert "created_at" in json_response
-    assert "updated_at" in json_response
 
 
 def test_get_job_invalid_uuid(client):

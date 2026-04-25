@@ -18,11 +18,7 @@ class Job:
     job_id: str
     file_name: str
     blob_path: str
-    date: str
+    sales_date: str
     id_emisor: int
     status: JobStatus
-    attempts: int = 0
-    error_message: str = ""
-    created_at: str = ""
-    updated_at: str = ""
 
