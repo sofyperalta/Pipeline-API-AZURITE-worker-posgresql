@@ -4,7 +4,6 @@ services:
     ports:
       - "10000:10000"  # Blob
       - "10001:10001"  # Queue
-      - "10002:10002"  # Table (opcional)
   db:
     image: postgres:15-alpine
     container_name: postgres_db
@@ -18,7 +17,8 @@ services:
       context: API/
       additional_contexts:
         common: common/
-      dockerfile: Dockerfile.test
+      dockerfile: Dockerfile
+      target: api_base
     depends_on:
       - azurite
       - db
