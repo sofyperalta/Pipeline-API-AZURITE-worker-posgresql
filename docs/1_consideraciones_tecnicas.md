@@ -58,14 +58,15 @@ Se utilizará la **Opción 2 con carga por día y emisor**:
    - El contenido del archivo **no incluye la columna de fecha** (ya que viene como parámetro).
    - **Beneficio**: Reduce significativamente el tamaño del archivo al no repetir la fecha en cada fila.
 ### Manejo de estados de carga
-Para manejar los estados de carga, implementamos una **solución híbrida** que combina colas y base de datos:
+Para manejar los estados de carga usamos la base datos. 
+Porque la cola no nos permite buscar un mensaje especifico
 
 - **Uso de la Queue (Azure Storage Queue)**:
-  - Gestiona estados transitorios (PENDING, PROCESSING, RETRYING).
   - Coordina workers para evitar conflictos entre procesos concurrentes.
   - Maneja reintentos y timeouts de visibilidad.
 
 - **Uso de la Base de Datos (BD)**:
+  - Gestiona estados transitorios (PENDING, PROCESSING, RETRYING).
   - Almacena el resultado final de cada carga (COMPLETED, FAILED).
   - Proporciona persistencia y consulta histórica de jobs.
 

@@ -1,0 +1,39 @@
+# Prueba Técnica LOGYCA
+
+## Análisis del Problema
+En la carpeta docs encontrarás:
+
+- El análisis realizado del problema.
+- Las decisiones de diseño tomadas.
+- La descripción de los diferentes componentes.
+- Diagramas en Mermaid, que pueden visualizarse con la extensión correspondiente en Visual Studio Code.
+
+## Avance del Proyecto
+Actualmente se han implementado 3 contenedores:
+
+- PostgreSQL
+    Incluye la tabla job_state, que registra los estados por los que transcurre la carga.
+
+- Azurite (emulador local de Azure)
+    - Queue Storage
+    - Blob Storage
+- API
+    - GET: Consulta los estados en la tabla.
+    - POST/UPDATE:
+        Envía los archivos al storage.
+        Crea un mensaje en la cola.
+        Registra el job en estado PENDING en la base de datos.
+
+## Ejecución
+Para ejecutar las pruebas unitarias:
+
+- Utilizar el archivo \API\docker-compose.test.yml.
+- Recomiendo correrlo con la extensión de Docker en Visual Studio Code.
+- Los resultados de los tests pueden revisarse en los logs del contenedor api-test.
+
+## Próximos Pasos
+- Implementar el Worker.
+- Crear las otras dos tablas en PostgreSQL.
+- Configurar la dead-letter queue.
+- Desarrollar la función en PostgreSQL que calcule las ventas diarias.
+- Configurar N8N para que invoque periódicamente dicha función.

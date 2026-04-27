@@ -7,15 +7,24 @@ services:
       - "10000:10000"  # Blob
       - "10001:10001"  # Queue
       - "10002:10002"  # Table (opcional)
-
+  db:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    restart: always
+    env_file:
+      - .env.posgresql
+    ports:
+      - "5432:5432"
   test:
     build:
       context: .
       dockerfile: Dockerfile.test
     depends_on:
       - azurite
+      - db
     env_file:
       - .env.azurite
-    command: pytest app/tests/ -v
+      - .env.posgresql
+    command: pytest app/tests/ -v --disable-warnings --cov=app/ --cov-report term-missing
     volumes:
       - .:/app

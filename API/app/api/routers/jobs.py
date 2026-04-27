@@ -1,10 +1,10 @@
 # Router inicial para el endpoint GET /job/{job_id}.
 # Aquí se colocará la consulta de estado del job en la base de datos.
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from uuid import UUID
-from datetime import date
-from app.models.schemas import JobResponse, JobStatus
+from app.models.job import Job
+from app.models.schemas import JobResponse
 from app.api.dependencies import get_settings
 
 router = APIRouter(prefix="/job", tags=["jobs"])
@@ -12,12 +12,8 @@ router = APIRouter(prefix="/job", tags=["jobs"])
 @router.get("/{job_id}", response_model=JobResponse, summary="Get job status")
 async def get_job(job_id: UUID, settings=Depends(get_settings)):
     """Devuelve el estado actual de un job de procesamiento."""
-    return JobResponse(
-        job_id=str(job_id),
-        file_name="SALES_20260115_1_20260124_143052.csv",
-        status=JobStatus.PENDING,
-        sales_date=date(2026, 1, 15),
-        id_emisor=1,
-        blob_path="uploads/SALES_20260115_1_20260124_143052.csv",
-    )
+    response = await Job.get_job_state(str(job_id))
+    if not response:
+        raise HTTPException(status_code=404, detail="Item no encontrado")
+    return response
 

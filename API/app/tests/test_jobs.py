@@ -5,6 +5,7 @@ import pytest
 from uuid import uuid4
 
 
+
 def test_get_job_success(client):
     """Test successful retrieval of job status after uploading a CSV."""
     # First upload the CSV to create a job and get a valid job_id.
@@ -48,4 +49,8 @@ def test_get_job_not_found(client):
     # In a real implementation, this would return 404
     job_id = str(uuid4())
     response = client.get(f"/job/{job_id}")
-    assert response.status_code == 200  # For now, until implementation
+    assert response.status_code == 404  # Not Found
+    assert response.json() == {"detail": "Item no encontrado"}
+
+
+

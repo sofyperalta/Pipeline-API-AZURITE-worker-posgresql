@@ -4,6 +4,25 @@
 from azure.storage.blob import BlobServiceClient
 from app.core.config import settings
 
+async def create_container_if_not_exists() -> None:
+    """
+    Creates a container in Azure Blob Storage if it does not already exist.
+
+    Args:
+        container_name: The name of the container to create.
+    """
+    # Create BlobServiceClient
+    blob_service_client = BlobServiceClient.from_connection_string(settings.azure_blob_connection_str)
+
+    # Get container client
+    container_client = blob_service_client.get_container_client(settings.azure_blob_container)
+
+    # Create container if it doesn't exist
+    try:
+        container_client.create_container()
+    except Exception:
+        # Container might already exist, ignore
+        pass
 
 async def upload_file_to_blob(file_content: bytes, blob_name: str) -> str:
     """
@@ -25,13 +44,6 @@ async def upload_file_to_blob(file_content: bytes, blob_name: str) -> str:
 
         # Get container client
         container_client = blob_service_client.get_container_client(settings.azure_blob_container)
-
-        # Create container if it doesn't exist
-        try:
-            container_client.create_container()
-        except Exception:
-            # Container might already exist, ignore
-            pass
 
         # Upload the blob
         blob_client = container_client.get_blob_client(blob_name)
