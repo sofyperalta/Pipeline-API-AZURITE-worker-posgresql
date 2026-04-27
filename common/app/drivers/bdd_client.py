@@ -1,6 +1,8 @@
 # Cliente de BDD para pruebas con PostgreSQL
 import asyncpg
 from app.core.config import settings
+
+
 async def get_db_connection():
     """Establece una conexión a la base de datos PostgreSQL."""
     connection = await asyncpg.connect(

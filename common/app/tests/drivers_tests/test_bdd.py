@@ -1,6 +1,6 @@
 # Test para el cliente de BDD
 import pytest
-from app.storage.bdd_client import get_db_connection, create_schema_from_file
+from app.drivers.bdd_client import get_db_connection, create_schema_from_file
 
 @pytest.mark.asyncio
 async def test_db_connection():

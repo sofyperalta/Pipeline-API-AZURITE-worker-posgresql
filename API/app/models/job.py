@@ -4,7 +4,7 @@
 from dataclasses import dataclass
 from enum import Enum
 from datetime import datetime
-from app.storage.bdd_client import get_db_connection
+from app.drivers.bdd_client import get_db_connection
 from app.models.schemas import JobResponse, UploadResponse
 from app.core.config import settings
 

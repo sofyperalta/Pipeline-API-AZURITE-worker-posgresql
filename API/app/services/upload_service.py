@@ -3,8 +3,8 @@
 
 from datetime import datetime, date
 from app.models.job import Job, JobState, JobStatus
-from app.storage.queue_client import send_message
-from app.storage.blob_client import upload_file_to_blob
+from app.drivers.queue_client import send_message
+from app.drivers.blob_client import upload_file_to_blob
 from app.models.schemas import UploadResponse
 
 

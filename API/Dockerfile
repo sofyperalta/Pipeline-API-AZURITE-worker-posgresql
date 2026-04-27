@@ -2,8 +2,10 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY api_requirements.txt .
+RUN pip install --no-cache-dir -r api_requirements.txt
+COPY  --from=common clients_requirements.txt .
+RUN pip install --no-cache-dir -r clients_requirements.txt
 
 COPY . .
 

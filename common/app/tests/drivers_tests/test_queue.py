@@ -1,5 +1,5 @@
 import pytest
-from app.storage.queue_client import create_queue, delete_message, delete_messages_queue, send_message, read_message
+from app.drivers.queue_client import create_queue, delete_message, delete_messages_queue, send_message, read_message
 
 
 @pytest.mark.asyncio

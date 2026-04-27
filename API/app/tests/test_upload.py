@@ -2,7 +2,7 @@
 # This module will contain test cases for POST /upload.
 
 import pytest
-from app.storage.blob_client import upload_file_to_blob, delete_file_from_blob, file_exists_in_blob
+from app.drivers.blob_client import upload_file_to_blob, delete_file_from_blob, file_exists_in_blob
 
 @pytest.mark.asyncio
 async def test_upload_csv_success(client):

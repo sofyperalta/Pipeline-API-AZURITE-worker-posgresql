@@ -2,7 +2,7 @@
 # This module tests the Azure Blob Storage operations.
 
 import pytest
-from app.storage.blob_client import upload_file_to_blob, delete_file_from_blob, file_exists_in_blob
+from app.drivers.blob_client import upload_file_to_blob, delete_file_from_blob, file_exists_in_blob
 
 
 @pytest.mark.asyncio
