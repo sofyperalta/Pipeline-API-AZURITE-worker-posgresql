@@ -1,3 +1,5 @@
 azure-storage-blob==12.19.1
 azure-storage-queue==12.10.0
 asyncpg==0.31.0
+pydantic==2.11.1
+pydantic-settings==2.14.0

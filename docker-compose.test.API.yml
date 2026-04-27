@@ -15,4 +15,4 @@ services:
     command: pytest app/tests/ -v --disable-warnings --cov=app/ --cov-report term-missing
     extends:
       file: docker-compose.base.yml
-      service: test_api
+      service: api

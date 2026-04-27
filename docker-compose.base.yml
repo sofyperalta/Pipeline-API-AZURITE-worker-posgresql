@@ -12,7 +12,7 @@ services:
       - .env.posgresql
     ports:
       - "5432:5432"
-  test_api:
+  api:
     build:
       context: API/
       additional_contexts:
@@ -32,3 +32,17 @@ services:
       - ./common/app/tests/csvs:/app/app/tests/csvs
       - ./common/app/tests/drivers_tests:/app/app/tests/drivers_tests
       - ./common/app/bdd_schema:/app/app/bdd_schema
+
+  common_test:
+    build:
+      context: common/
+      dockerfile: Dockerfile
+    depends_on:
+      - azurite
+      - db
+    env_file:
+      - .env.azurite
+      - .env.posgresql
+    command: pytest app/tests/ -v --disable-warnings --cov=app/ --cov-report term-missing
+    volumes:
+      - ./common:/app
