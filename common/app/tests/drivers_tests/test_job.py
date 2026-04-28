@@ -163,8 +163,10 @@ def test_above_max_dequeues():
 
     # Marcar el job como fallido en la base de datos
     asyncio.run(Job.set_FAILED(error_messages))  
-
+    asyncio.run(qc.delete_messages(error_messages))  # Eliminar el mensaje de la cola
+    
     for error_message in error_messages:
         job_state = asyncio.run(Job.get_job_state(error_message.id))
         assert job_state is not None
         assert job_state.status == JobStatus.FAILED
+    
