@@ -31,13 +31,10 @@ async def process_file_upload(sales_date: date, id_emisor: int, file) -> UploadR
     print(f"File uploaded to blob storage at {blob_path}")
 
     # Send to queue 
-    message = await send_message(blob_name)
-    job.set_id(message.id)  # Use message ID as job ID
-    print(f"Message sent to queue with ID {message.id}")
+    await job.send_to_queue()  # This will set the job ID based on the message ID
 
-    job_state = JobState(job, JobStatus.PENDING)
-    await job_state.send_to_db()  # Save initial state to DB
-    print(f"Job state saved to database with ID {job_state.id}")
+    # Send to bdd
+    await job.set_state(JobStatus.PENDING)
 
 
     # Return response

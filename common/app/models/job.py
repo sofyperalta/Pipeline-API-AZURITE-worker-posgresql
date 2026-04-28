@@ -1,11 +1,13 @@
 # Domain model definitions for job entities
 # This module will contain models used to persist and query job state.
 
+from email.mime import message
 from enum import Enum
 from datetime import datetime
 from app.drivers.bdd_client import get_db_connection
 from app.models.schemas import JobResponse, UploadResponse
 from app.core.config import settings
+from app.drivers.queue_client import send_message
 
 class JobStatus(str, Enum):
     PENDING = "PENDING"
@@ -22,7 +24,7 @@ class Job:
     def __init__(self, sales_date: str, id_emisor: int,file_name: str = None):
         self.sales_date = sales_date
         self.id_emisor = id_emisor
-        if file_name is not None:
+        if file_name:
             self.file_name = file_name
         else:
             self.calcule_file_name()
@@ -43,6 +45,12 @@ class Job:
         new_instance = cls(sales_date, id_emisor)
         new_instance.set_id(job_id)
         return new_instance
+    
+    @classmethod
+    def get_job_from_queue_message(cls, message):
+        job_id = message.id
+        file_name_str = message.content
+        return cls.get_or_create(job_id, file_name_str)
         
     @staticmethod
     def get_sales_date_from_file_name(file_name: str):
@@ -52,7 +60,7 @@ class Job:
             # Sales date is the second part of the file name
             # Lo convierte en date para facilitar su uso posterior
             return datetime.strptime(parts[1], '%Y%m%d').date()
-        return None
+        raise NameError(f"File name '{file_name}' does not match expected format")
     @staticmethod
     def get_id_emisor_from_file_name(file_name: str):
         # Extract id_emisor from file name (as per spec)
@@ -60,14 +68,18 @@ class Job:
         if len(parts) >= 4:
             # id_emisor is the third part of the file name
             return int(parts[2])
-        return None
+        raise NameError(f"File name '{file_name}' does not match expected format")
     def calcule_file_name(self):
     # Generate blob name (as per spec)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         blob_name = f"SALES_{self.sales_date.strftime('%Y%m%d')}_{self.id_emisor}_{timestamp}.csv"
         self.file_name = blob_name
 
-
+    async def send_to_queue(self):
+        message = await send_message(self.file_name)
+        self.set_id(message.id)  # Use message ID as job ID
+        print(f"Message sent to queue with ID {message.id}")
+        return message
         
     def set_id(self, job_id: int):
         self.job_id = job_id
@@ -90,18 +102,33 @@ class Job:
         job = states[0].job if states else None
         return job
     @classmethod
-    async def get_job_state(cls, job_id:str):
+    async def get_job_state(cls, job_id:int):
         job = await cls.from_db_record(job_id)
         if not job:
             return None
         states = job.states
         states.sort(key=lambda x: x.actualizacion, reverse=True)
-        return states[0].to_JobResponse() if states else None
+        return states[0]
     
+    def remove(self):
+        for state in self.states:
+            state.remove()
+        if self in Job.instances:
+            Job.instances.remove(self)
+        del self
+
+    async def set_state(self, new_state: JobStatus):
+        job_state = JobState(self, new_state)
+        await job_state.send_to_db()  # Save initial state to DB
+        print(f"Job state saved to database with ID {job_state.id}")
+    
+    @classmethod
+    async def set_FAILED(cls, messages: list):
+        for message in messages:
+            job = cls.get_or_create(job_id =message.id, file_name_str = message.content)
+            await job.set_state(JobStatus.FAILED)    
 
         
-        
-
 class JobState:
     instances = []
 
@@ -130,12 +157,13 @@ class JobState:
             query = f"""
                 INSERT INTO job_state (id_job, status, file_name, sales_date, id_emisor)
                 VALUES ('{self.job.job_id}', '{self.status.value}', '{self.job.file_name}', '{self.job.sales_date}', {self.job.id_emisor})
-                RETURNING id;
+                RETURNING id, created_at;
             """
             print("Executing query to insert job state into database:")
             print(query)
             result = await connection.fetch(query)
             self.id = result[0]['id']  # Asignar el ID generado por la base de datos
+            self.actualizacion = result[0]['created_at']  # Asignar la fecha de creación
         finally:
             await connection.close()
 
@@ -173,3 +201,9 @@ class JobState:
             id_emisor=self.job.id_emisor,
             blob_path=self.job.blob_path,
         )
+
+    def remove(self):
+
+        if self in JobState.instances:
+            JobState.instances.remove(self)
+        del self

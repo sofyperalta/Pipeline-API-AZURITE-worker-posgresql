@@ -31,6 +31,7 @@ services:
       - ./common/app/drivers:/app/app/drivers
       - ./common/app/tests/csvs:/app/app/tests/csvs
       - ./common/app/tests/drivers_tests:/app/app/tests/drivers_tests
+      - ./common/app/tests/models_tests:/app/app/tests/models_tests
       - ./common/app/bdd_schema:/app/app/bdd_schema
       - ./common/app/models:/app/app/models
 

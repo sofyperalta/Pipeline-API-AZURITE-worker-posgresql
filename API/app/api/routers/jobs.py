@@ -10,10 +10,11 @@ from app.api.dependencies import get_settings
 router = APIRouter(prefix="/job", tags=["jobs"])
 
 @router.get("/{job_id}", response_model=JobResponse, summary="Get job status")
-async def get_job(job_id: UUID, settings=Depends(get_settings)):
+async def get_job(job_id: int, settings=Depends(get_settings)):
     """Devuelve el estado actual de un job de procesamiento."""
-    response = await Job.get_job_state(str(job_id))
-    if not response:
+    state = await Job.get_job_state(job_id)
+    if not state:
         raise HTTPException(status_code=404, detail="Item no encontrado")
+    response = state.to_JobResponse()
     return response
 

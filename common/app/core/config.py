@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     postgres_db: str = Field("", env="POSTGRES_DB")
     postgres_host: str = Field("localhost", env="POSTGRES_HOST")
     postgres_port: int = Field(5432, env="POSTGRES_PORT")
+    max_dequeues: int = Field(3, env="MAX_DEQUEUES")
 
 
     class Config:
