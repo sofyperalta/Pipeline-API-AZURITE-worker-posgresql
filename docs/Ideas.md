@@ -9,8 +9,6 @@
     En vez de la base de datos????
 - `Queue` (cola que gestiona jobs y estados de procesamiento)(Azure Storage Queue)
     Visibility Timeout (para que el job le pueda aparecer a otro)
-- `Dead-Letter Queue` (cola para mensajes que fallan repetidamente)(Azure Storage Queue)
-    Mensajes que superan el número máximo de reintentos
 - `Worker` (control: procesa jobs y carga datos en la base)
 (Azure Container Apps)
 - `Base de datos Posgresql`:

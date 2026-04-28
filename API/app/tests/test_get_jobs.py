@@ -1,7 +1,6 @@
 # Unit tests for the jobs endpoint
 # This module will contain test cases for GET /job/{job_id}.
 
-import pytest
 from uuid import uuid4
 
 

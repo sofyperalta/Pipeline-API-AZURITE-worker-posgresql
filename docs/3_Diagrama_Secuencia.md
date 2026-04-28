@@ -8,13 +8,11 @@ sequenceDiagram
     participant FastAPI@{ "type": "boundary" }
     participant Storage
     box Queue Storage
-    participant Jobs@{ "type" : "queue" }
-    participant DLQ@{ "type" : "queue" }
+        participant Jobs@{ "type" : "queue" }
     end
     box Worker
       participant Main_thread@{ "type" : "control" }
       participant Demon_thread_1@{ "type" : "control" }
-      participant Demon_thread_2@{ "type" : "control" }
     end
 
     box Posgresql (BDD)
@@ -36,27 +34,20 @@ sequenceDiagram
         FastAPI-->>Cliente: Retornar job_id ( = message_id)
         deactivate FastAPI
     end
-    rect rgb(235, 235, 230)
-        loop 
-            activate Demon_thread_2
-            Demon_thread_2->>DLQ: Escuchar mensaje de Dead-Letter Queue
-            alt Hay un mensaje
-                Demon_thread_2->>Job_State: Insertar registro de estado FAILED
-                Note over Job_State: job_id (=message_id), "{FILE_NAME}", "FAILED", created_at
-                Demon_thread_2->>DLQ: Eliminar mensaje de Dead-Letter Queue
-            else No hay mensaje
-                Demon_thread_2->>Demon_thread_2: Esperar algunos segundos
-            end
-            deactivate Demon_thread_2
-        end
-    end
+
     rect rgb(193, 225, 193)
         loop
             activate Main_thread
             Main_thread->>Jobs: Escuchar mensaje
 
             alt Hay mensaje    
-                
+
+                alt    dequeue_count >= 5           
+                    Main_thread->>Job_State: Insertar registro de estado FAILED
+                    Note over Job_State: job_id (=message_id), "{FILE_NAME}", "FAILED", created_at
+                    Main_thread->>Jobs: Eliminar mensaje de la Queue
+                end
+
                 alt Partición de BD no existe
                     Note right of Main_thread: Verificar partición existente
                     Main_thread->>Sales: Crear partición
@@ -91,13 +82,6 @@ sequenceDiagram
                 Main_thread->>Main_thread: Esperar algunos segundos
                 Demon_thread_1->>Demon_thread_1: Esperar algunos segundos
             end
-        end
-    end
-
-    rect rgb(245, 245, 220)
-        alt Reintentos agotados
-            Note right of Jobs: Enviar a Dead-Letter Queue
-            Jobs->>DLQ: Enviar mensaje a Dead-Letter Queue
         end
     end
 

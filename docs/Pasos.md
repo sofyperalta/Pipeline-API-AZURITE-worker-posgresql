@@ -29,7 +29,7 @@ Basado en el análisis del sistema de carga asíncrona de CSV con FastAPI, Azure
   - Automatizar ese flujo en N8N.
 
 ## 4. Integración y Manejo de Errores
-- Implementar manejo de colas (visibility timeout, reintentos, Dead-Letter Queue).
+- Implementar manejo de colas (visibility timeout, reintentos).
 - Agregar logging y monitoreo.
 - Gestionar concurrencia (evitar conflictos en particiones).
 - Escribir pruebas de integración que verifiquen el flujo completo y los estados de error.

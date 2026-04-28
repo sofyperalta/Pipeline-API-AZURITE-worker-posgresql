@@ -34,7 +34,5 @@ Para ejecutar las pruebas unitarias:
 ## Próximos Pasos
 - Implementar el Worker.
 - Crear las otras dos tablas en PostgreSQL.
-- Configurar la dead-letter queue. (No se puede crear la dead letter queue en Azure Storage Queue) 
 - Desarrollar la función en PostgreSQL que calcule las ventas diarias.
 - Configurar N8N para que invoque periódicamente dicha función.
-- Sacar el docker-compose.test

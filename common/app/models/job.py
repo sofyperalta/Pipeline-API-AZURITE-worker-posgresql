@@ -1,7 +1,6 @@
 # Domain model definitions for job entities
 # This module will contain models used to persist and query job state.
 
-from dataclasses import dataclass
 from enum import Enum
 from datetime import datetime
 from app.drivers.bdd_client import get_db_connection
@@ -72,6 +71,7 @@ class Job:
         
     def set_id(self, job_id: int):
         self.job_id = job_id
+        
     def add_state(self, state: JobStatus):
         self.states.append(state)
 
