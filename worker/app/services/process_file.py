@@ -15,7 +15,7 @@ def mantain_message_invisible():
             message = global_message
         
         if message is None:
-            time.sleep(SLEEP_INTERVAL)
+            time.sleep(2)
             print("No hay mensaje para mantener invisible. Esperando...")
             continue    
     
