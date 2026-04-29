@@ -1,10 +1,12 @@
 import time
 import asyncio
 from app.drivers import queue_client as qc
+from app.models.job import Job
+from app.models.schemas import JobStatus
+import main
 
-
-ADDITIONAL_AWAITING_TIME = 10  # Tiempo adicional para esperar después de procesar el mensaje, en segundos
-SLEEP_INTERVAL = 8  # Intervalo de tiempo para dormir entre renovaciones de invisibilidad, en segundos
+ADDITIONAL_AWAITING_TIME = 60  # Tiempo adicional para esperar después de procesar el mensaje, en segundos
+SLEEP_INTERVAL = 40  # Intervalo de tiempo para dormir entre renovaciones de invisibilidad, en segundos
 def mantain_message_invisible():
     while True:
         from main import data_lock, global_message
@@ -35,6 +37,24 @@ def mantain_message_invisible():
         
 
 async def process_file(message):
-    # Aquí iría la lógica para procesar el archivo
+    # Verificar si la particion existe
+    #   Crear particion
+    
+    #Verificar que no hay otro proceso en la misma particion
+    #   Aumentar Visbility timeout
+    #   Continuar con el siguiente mensaje
     print(f"Procesando el archivo: {message.content}")
-    await asyncio.sleep(20)  # Simular un proceso que tarda 20 segundos
+    job = Job.get_job_from_queue_message(message)  # Obtener el job asociado al mensaje de la cola
+    await job.set_state(JobStatus.PROCESSING)  # Marcar el job como PROCESSING en la base de datos
+
+    # Traer CSV
+    # Truncate Partition
+    # Bulk file into partition
+
+    print(f"Archivo Procesado: {message.content}")
+    await job.set_state(JobStatus.COMPLETED)  # Marcar el job como COMPLELTED en la base de datos
+
+    with main.data_lock:
+        message = main.global_message
+        qc.delete_message(message)
+        main.global_message = None
