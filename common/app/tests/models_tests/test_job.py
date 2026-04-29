@@ -2,7 +2,6 @@ import asyncio
 
 from app.models.job import Job, JobState, JobStatus
 from datetime import date
-import  time
 from app.drivers import queue_client as qc
 from app.core.config import settings
 import pytest

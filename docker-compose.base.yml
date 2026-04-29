@@ -48,3 +48,27 @@ services:
     command: pytest app/tests/ -v --disable-warnings --cov=app/ --cov-report term-missing
     volumes:
       - ./common:/app
+
+
+  worker:
+    build:
+      context: worker/
+      additional_contexts:
+        common: common/
+      dockerfile: Dockerfile
+      target: worker_base
+    depends_on:
+      - azurite
+      - db
+    env_file:
+      - .env.azurite
+      - .env.posgresql
+    command: python main.py
+    volumes:
+      - ./worker:/app
+      - ./common/app/drivers:/app/app/drivers
+      - ./common/app/tests/csvs:/app/app/tests/csvs
+      - ./common/app/tests/drivers_tests:/app/app/tests/drivers_tests
+      - ./common/app/tests/models_tests:/app/app/tests/models_tests
+      - ./common/app/bdd_schema:/app/app/bdd_schema
+      - ./common/app/models:/app/app/models

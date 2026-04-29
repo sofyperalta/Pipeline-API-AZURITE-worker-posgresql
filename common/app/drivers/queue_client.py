@@ -125,4 +125,4 @@ async def extend_visibility_timeout_message(message, additional_seconds):
     # 2. Inicializar QueueClient
     queue_client = QueueClient.from_connection_string(connection_string, queue_name)
 
-    queue_client.update_message(message.id, message.pop_receipt, visibility_timeout=additional_seconds)
+    return queue_client.update_message(message.id, message.pop_receipt, visibility_timeout=additional_seconds)

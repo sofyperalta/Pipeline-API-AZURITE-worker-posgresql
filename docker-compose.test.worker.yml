@@ -1,0 +1,18 @@
+services:
+  azurite:
+    extends:
+      file: docker-compose.base.yml
+      service: azurite
+
+  db:
+    extends:
+      file: docker-compose.base.yml
+      service: db
+
+  test_worker:
+    build:
+      target: worker_test
+    command: pytest app/tests/ -v --disable-warnings --cov=app/ --cov-report term-missing
+    extends:
+      file: docker-compose.base.yml
+      service: worker
