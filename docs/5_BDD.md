@@ -39,7 +39,7 @@ Esta tabla es la entidad principal y debe ser particionada para soportar alto vo
 - `idx_sales_product` en `(product_id)` para análisis por producto.
 
 **Ejemplo de estructura de particionamiento**:
-- Partición mensual: `sales_202601` (enero 2026)
+- Partición diaria: `sales_20260101` (enero 2026)
 - Subparticiones por emisor: `sales_202601_emisor_1`, `sales_202601_emisor_2`, etc.
 
 ### 2. Tabla `jobs`

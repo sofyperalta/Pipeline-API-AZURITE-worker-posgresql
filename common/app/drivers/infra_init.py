@@ -6,3 +6,4 @@ async def set_config():
     await create_schema_from_file('app/bdd_schema/job_state.sql')
     await create_queue()
     await create_container_if_not_exists()
+    await create_schema_from_file('app/bdd_schema/sales.sql')
