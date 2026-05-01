@@ -12,7 +12,8 @@ En la carpeta docs encontrarás:
 Actualmente se han implementado 3 contenedores:
 
 - PostgreSQL
-    Incluye la tabla job_state, que registra los estados por los que transcurre la carga.
+    - Incluye la tabla job_state, que registra los estados por los que transcurre la carga.
+    - Incluye la tabla subparticionada jobs.
 
 - Azurite (emulador local de Azure)
     - Queue Storage
@@ -23,16 +24,22 @@ Actualmente se han implementado 3 contenedores:
         Envía los archivos al storage.
         Crea un mensaje en la cola.
         Registra el job en estado PENDING en la base de datos.
+- WORKER
+    - Lee y mantiene activo el mensaje procesandose.
+        - Registra el job como PROCESSING
+        - Al final registra el job como COMPLETED
+    - Si el mensaje ha superado los max_dequeues lo registra como FALIED.
 
 ## Ejecución
 Para ejecutar las pruebas unitarias:
 
-- Utilizar el archivo \API\docker-compose.test.yml.
+- Utilizar archivos de docker compose para ejecutar las pruebas unitarias.
+    - docker-compose.test.API.yml (Prueba la Api)
+    - docker-compose.test.common.yml (cliente_posgresql, cliente_queue, cliente_storage, Job)
+    - docker-compose.test.common.yml (cPrueba el worker)
 - Recomiendo correrlo con la extensión de Docker en Visual Studio Code.
 - Los resultados de los tests pueden revisarse en los logs del contenedor api-test.
 
 ## Próximos Pasos
-- Implementar el Worker.
-- Crear las otras dos tablas en PostgreSQL.
 - Desarrollar la función en PostgreSQL que calcule las ventas diarias.
 - Configurar N8N para que invoque periódicamente dicha función.
